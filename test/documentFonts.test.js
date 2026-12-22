@@ -22,8 +22,12 @@ test("preserva familias legadas e acrescenta fontes licenciadas como fallback", 
 });
 
 test("preserva familias redistribuiveis e conteudo sem declaracao de fonte", () => {
-  const html =
-    '<p style="font-family: Roboto, sans-serif">Olá</p><p style="font-family: serif">Genérica</p><p>Sem estilo</p>';
+  const html = [
+    '<p style="font-family: Roboto, sans-serif">Olá</p>',
+    '<p style="font-family: Roboto, monospace">Código</p>',
+    '<p style="font-family: serif">Genérica</p>',
+    "<p>Sem estilo</p>",
+  ].join("");
 
   assert.equal(normalizeDocumentFontFamilies(html), html);
 });
