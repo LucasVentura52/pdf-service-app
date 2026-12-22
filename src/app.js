@@ -42,8 +42,11 @@ export function buildApp() {
     })
   );
 
-  app.use(createCorsPolicy(config.normalizedAllowedOrigins));
-  app.use(compression());
+  app.use("/fonts", (req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+  });
   app.use(
     "/fonts",
     express.static(fontsDirectory, {
@@ -52,6 +55,9 @@ export function buildApp() {
       maxAge: "1d",
     })
   );
+
+  app.use(createCorsPolicy(config.normalizedAllowedOrigins));
+  app.use(compression());
 
   app.use(express.json({ limit: config.pdfBodyLimit }));
   app.use(morgan("tiny"));

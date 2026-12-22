@@ -17,7 +17,14 @@ test("fontes publicas sao servidas com CORS para o frontend", async (context) =>
   );
 
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:5173");
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("content-type"), "font/woff2");
   assert.ok((await response.arrayBuffer()).byteLength > 0);
+
+  const opaqueOriginResponse = await fetch(
+    `http://127.0.0.1:${address.port}/fonts/documentos/roboto/roboto-regular.woff2`,
+    { headers: { Origin: "null" } }
+  );
+  assert.equal(opaqueOriginResponse.status, 200);
+  assert.equal(opaqueOriginResponse.headers.get("access-control-allow-origin"), "*");
 });
