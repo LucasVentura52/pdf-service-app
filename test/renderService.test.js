@@ -96,6 +96,25 @@ test("render usa css padrao quando mode=pdf", async () => {
   assert.match(html, /body \{ margin: 0; \}/);
 });
 
+test("render resolve o prefixo publico das fontes do servico", async () => {
+  const { session, calls } = createMockSession();
+  const renderService = createRenderService(
+    createBrowserService(session),
+    createConfig({
+      pdfFontAssetBaseUrl: "https://api.example.test/api/service/pdf",
+      sharedCss:
+        "@font-face{font-family:Inter;src:url('__PDF_FONT_ASSET_BASE_URL__/fonts/documentos/inter/inter-regular.woff2')}",
+    })
+  );
+
+  await renderService.render("<p>PDF</p>");
+
+  assert.match(
+    calls.setContent[0].html,
+    /https:\/\/api\.example\.test\/api\/service\/pdf\/fonts\/documentos\/inter\/inter-regular\.woff2/
+  );
+});
+
 test("render passa waitUntil e timeout corretos para setContent", async () => {
   const { session, calls } = createMockSession();
   const renderService = createRenderService(

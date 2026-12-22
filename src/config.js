@@ -15,7 +15,11 @@ function loadCss(filename) {
 }
 
 const sharedCss = loadCss("render.css");
-const sharedPreviewCss = loadCss("render-preview.css") || sharedCss;
+const sharedPreviewCssSource = loadCss("render-preview.css") || sharedCss;
+const sharedPreviewCss = [
+  sharedCss.match(/@font-face\s*\{[^}]*\}/g)?.join("\n") || "",
+  sharedPreviewCssSource,
+].join("\n");
 
 const WAIT_UNTIL_OPTIONS = new Set(["load", "domcontentloaded", "networkidle"]);
 const DEFAULT_LOCAL_DEV_ORIGINS = [
@@ -81,6 +85,7 @@ function parseTrustProxy(value) {
 const pdfServiceTokens = splitCsv(process.env.PDF_SERVICE_TOKEN);
 const pdfAllowedOrigins = splitCsv(process.env.PDF_ALLOWED_ORIGINS);
 const pdfPublicBaseUrl = String(process.env.PDF_PUBLIC_BASE_URL || "").trim();
+const pdfFontAssetBaseUrl = String(process.env.PDF_FONT_ASSET_BASE_URL || "").trim();
 const pdfAllowLocalDevOrigins = String(process.env.PDF_ALLOW_LOCALHOST_ORIGINS || "1").trim() !== "0";
 const configuredCorsOrigins = pdfAllowedOrigins.length ? pdfAllowedOrigins : [pdfPublicBaseUrl].filter(Boolean);
 const corsOriginSeeds = pdfAllowLocalDevOrigins
@@ -93,6 +98,7 @@ export const config = {
   port: Number(process.env.PORT || 3100),
   pdfServiceTokens,
   pdfPublicBaseUrl,
+  pdfFontAssetBaseUrl,
   pdfRateLimitMax: Number(process.env.PDF_RATE_LIMIT_MAX || 40),
   pdfBodyLimit: process.env.PDF_BODY_LIMIT || "8mb",
   pdfAllowLocalDevOrigins,

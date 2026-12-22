@@ -7,6 +7,7 @@ import {
   createNormalizePageBreaksScript,
 } from "../utils/domScripts.js";
 import { ensureFullHtmlDocument, injectBaseHref } from "../utils/html.js";
+import { normalizeDocumentFontFamilies } from "../utils/documentFonts.js";
 
 function injectSharedCss(html, css) {
   if (!css) return html;
@@ -36,8 +37,12 @@ export function createRenderService(browserService, config) {
       waitUntil === "networkidle" ? Math.min(timeout, config.pdfNetworkidleBudgetMs) : timeout;
 
     const mode = options?.mode || "pdf";
-    const sharedCss = mode === "preview" ? config.sharedPreviewCss : config.sharedCss;
-    let processedHtml = ensureFullHtmlDocument(html);
+    const fontAssetBaseUrl = String(config.pdfFontAssetBaseUrl || "")
+      .trim()
+      .replace(/\/+$/, "");
+    const sharedCss = (mode === "preview" ? config.sharedPreviewCss : config.sharedCss)
+      .replaceAll("__PDF_FONT_ASSET_BASE_URL__", fontAssetBaseUrl);
+    let processedHtml = ensureFullHtmlDocument(normalizeDocumentFontFamilies(html));
     processedHtml = injectSharedCss(processedHtml, sharedCss);
     processedHtml = injectBaseHref(processedHtml, config.pdfPublicBaseUrl);
 

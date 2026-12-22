@@ -1,4 +1,5 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import morgan from "morgan";
 import compression from "compression";
@@ -15,6 +16,8 @@ import { createBrowserService } from "./services/browserService.js";
 import { createPdfQueue } from "./services/pdfQueue.js";
 import { createRenderService } from "./services/renderService.js";
 import { createOperationalState } from "./services/operationalState.js";
+
+const fontsDirectory = fileURLToPath(new URL("../public/fonts", import.meta.url));
 
 export function buildApp() {
   const browserService = createBrowserService(config);
@@ -41,6 +44,14 @@ export function buildApp() {
 
   app.use(createCorsPolicy(config.normalizedAllowedOrigins));
   app.use(compression());
+  app.use(
+    "/fonts",
+    express.static(fontsDirectory, {
+      dotfiles: "deny",
+      index: false,
+      maxAge: "1d",
+    })
+  );
 
   app.use(express.json({ limit: config.pdfBodyLimit }));
   app.use(morgan("tiny"));
