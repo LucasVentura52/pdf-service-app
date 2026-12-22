@@ -14,6 +14,16 @@ test("inclui a origem de PDF_PUBLIC_BASE_URL na allowlist de assets", () => {
   ]);
 });
 
+test("inclui a origem da base publica de fontes na allowlist de assets", () => {
+  const origins = buildNormalizedAllowedAssetOrigins(
+    ["https://api.maisgerencia.com.br"],
+    "https://sys.maisgerencia.com.br",
+    "http://localhost:3100"
+  );
+
+  assert.equal(origins.has("http://localhost:3100"), true);
+});
+
 test("inclui as 24 faces e fornece as fontes no css de preview", () => {
   const fontFaceCount = (config.sharedCss.match(/@font-face\s*\{/g) || []).length;
 

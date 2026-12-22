@@ -51,16 +51,22 @@ export function normalizeWaitUntil(value, fallback = "domcontentloaded") {
   return fallback;
 }
 
-export function buildNormalizedAllowedAssetOrigins(allowedOrigins = [], publicBaseUrl = "") {
+export function buildNormalizedAllowedAssetOrigins(
+  allowedOrigins = [],
+  publicBaseUrl = "",
+  fontAssetBaseUrl = ""
+) {
   const normalizedOrigins = new Set(
     allowedOrigins
       .map((origin) => normalizeOrigin(origin))
       .filter((origin) => Boolean(origin) && origin !== "*")
   );
 
-  const publicBaseOrigin = normalizeOrigin(publicBaseUrl);
-  if (publicBaseOrigin && publicBaseOrigin !== "*") {
-    normalizedOrigins.add(publicBaseOrigin);
+  for (const baseUrl of [publicBaseUrl, fontAssetBaseUrl]) {
+    const baseOrigin = normalizeOrigin(baseUrl);
+    if (baseOrigin && baseOrigin !== "*") {
+      normalizedOrigins.add(baseOrigin);
+    }
   }
 
   return normalizedOrigins;
@@ -131,7 +137,8 @@ export const config = {
   ),
   normalizedAllowedAssetOrigins: buildNormalizedAllowedAssetOrigins(
     pdfAllowedAssetOrigins,
-    pdfPublicBaseUrl
+    pdfPublicBaseUrl,
+    pdfFontAssetBaseUrl
   ),
   pdfBlockPrivateNetwork,
   sharedCss,
