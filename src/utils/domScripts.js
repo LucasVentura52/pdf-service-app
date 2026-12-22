@@ -32,15 +32,19 @@ export function createWaitForAssetsScript(timeoutMs) {
         var images = Array.from(document.images || []);
         if (!images.length) return Promise.resolve();
         var visibleImages = images.filter(function(img) {
-          var rect = img.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
+          for (var element = img; element; element = element.parentElement) {
+            var style = getComputedStyle(element);
+            if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
+          }
+          return true;
         });
         if (!visibleImages.length) return Promise.resolve();
         return Promise.all(visibleImages.map(function(img) {
-          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+          if (img.complete) return Promise.resolve();
           return new Promise(function(resolve) {
             img.addEventListener("load", resolve, { once: true });
             img.addEventListener("error", resolve, { once: true });
+            if (img.complete) resolve();
           });
         }));
       };

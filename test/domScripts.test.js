@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import {
   hasLikelyVisualAssets,
   shouldNormalizePageBreaks,
@@ -95,6 +96,63 @@ test("createWaitForAssetsScript retorna string de script valida", () => {
 test("createWaitForAssetsScript respeita timeout minimo de 100ms", () => {
   const script = createWaitForAssetsScript(0);
   assert.ok(script.includes("100"));
+});
+
+test("aguarda imagem pendente mesmo quando ainda nao possui largura", async () => {
+  let onLoad;
+  const image = {
+    complete: false,
+    naturalWidth: 0,
+    getBoundingClientRect: () => ({ width: 0, height: 38 }),
+    addEventListener: (event, listener) => {
+      if (event === "load") onLoad = listener;
+    },
+  };
+  const document = { images: [image] };
+  let finished = false;
+  const waiting = runInNewContext(createWaitForAssetsScript(200), {
+    document,
+    setTimeout,
+    getComputedStyle: () => ({ display: "block", visibility: "visible" }),
+  }).then(() => { finished = true; });
+
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(finished, false);
+  image.complete = true;
+  image.naturalWidth = 120;
+  onLoad();
+  await waiting;
+  assert.equal(finished, true);
+});
+
+test("imagem com falha ja concluida nao atrasa a renderizacao", async () => {
+  const image = {
+    complete: true,
+    naturalWidth: 0,
+    getBoundingClientRect: () => ({ width: 100, height: 38 }),
+    addEventListener: () => {},
+  };
+  const started = Date.now();
+  await runInNewContext(createWaitForAssetsScript(300), {
+    document: { images: [image] },
+    setTimeout,
+    getComputedStyle: () => ({ display: "block", visibility: "visible" }),
+  });
+  assert.ok(Date.now() - started < 200);
+});
+
+test("imagem oculta nao atrasa a renderizacao", async () => {
+  const image = {
+    complete: false,
+    addEventListener: () => {},
+  };
+  const started = Date.now();
+  await runInNewContext(createWaitForAssetsScript(300), {
+    document: { images: [image] },
+    setTimeout,
+    getComputedStyle: () => ({ display: "none", visibility: "visible" }),
+  });
+  assert.ok(Date.now() - started < 200);
 });
 
 test("createNormalizePageBreaksScript retorna string de script valida", () => {

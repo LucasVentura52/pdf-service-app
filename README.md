@@ -75,7 +75,7 @@ Mantenha apenas `.env.example` no projeto. Use esse arquivo como referencia para
 | `PDF_LOG_ASSET_ORIGINS` | nao | Registra as origens de assets usados durante a renderizacao | `0` |
 | `PDF_DEFAULT_WAIT_UNTIL` | nao | Estrategia padrao de espera do Playwright | `domcontentloaded` |
 | `PDF_NETWORKIDLE_BUDGET_MS` | nao | Limite da tentativa com `networkidle` antes do fallback | `800` |
-| `PDF_ASSET_WAIT_TIMEOUT_MS` | nao | Janela curta para aguardar fontes e imagens | `400` |
+| `PDF_ASSET_WAIT_TIMEOUT_MS` | nao | Tempo maximo para aguardar fontes e imagens visiveis | `2000` |
 | `PDF_SHUTDOWN_GRACE_PERIOD_MS` | nao | Tempo maximo para shutdown gracioso | `30000` |
 | `PDF_CHROMIUM_CHANNEL` | nao | Canal opcional do Chromium | vazio |
 | `PDF_CHROMIUM_EXECUTABLE_PATH` | nao | Caminho absoluto do executavel do Chromium/Chrome | vazio |
@@ -103,7 +103,7 @@ PDF_LOG_PERFORMANCE=0
 PDF_LOG_ASSET_ORIGINS=0
 PDF_DEFAULT_WAIT_UNTIL=domcontentloaded
 PDF_NETWORKIDLE_BUDGET_MS=800
-PDF_ASSET_WAIT_TIMEOUT_MS=400
+PDF_ASSET_WAIT_TIMEOUT_MS=2000
 PDF_SHUTDOWN_GRACE_PERIOD_MS=30000
 ```
 
@@ -115,7 +115,7 @@ Para manter o servico simples, com boa performance e sem excesso de consumo de m
 - mantenha `PDF_REUSE_SESSIONS=1`
 - use `PDF_PREWARMED_SESSIONS=1`
 - prefira `PDF_DEFAULT_WAIT_UNTIL=domcontentloaded`
-- deixe `PDF_ASSET_WAIT_TIMEOUT_MS` baixo
+- ajuste `PDF_ASSET_WAIT_TIMEOUT_MS` conforme o tempo de carregamento das imagens
 - escale com mais replicas antes de aumentar muito a concorrencia por instancia
 
 ## Endpoints

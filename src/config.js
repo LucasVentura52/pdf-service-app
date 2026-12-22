@@ -108,7 +108,7 @@ export const config = {
   pdfLogAssetOrigins: String(process.env.PDF_LOG_ASSET_ORIGINS || "").trim() === "1",
   pdfDefaultWaitUntil: normalizeWaitUntil(process.env.PDF_DEFAULT_WAIT_UNTIL, "domcontentloaded"),
   pdfNetworkidleBudgetMs: Math.max(300, Number(process.env.PDF_NETWORKIDLE_BUDGET_MS || 800)),
-  pdfAssetWaitTimeoutMs: Math.max(0, Number(process.env.PDF_ASSET_WAIT_TIMEOUT_MS || 400)),
+  pdfAssetWaitTimeoutMs: Math.max(0, Number(process.env.PDF_ASSET_WAIT_TIMEOUT_MS || 2000)),
   pdfImageFetchTimeoutMs: Math.max(500, Number(process.env.PDF_IMAGE_FETCH_TIMEOUT_MS || 8000)),
   pdfImageCacheTtlMs: Math.max(1000, Number(process.env.PDF_IMAGE_CACHE_TTL_MS || 300000)),
   pdfImageOptimizeCacheEntries: Math.max(
