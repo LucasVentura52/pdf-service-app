@@ -2,32 +2,33 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeDocumentFontFamilies } from "../src/utils/documentFonts.js";
 
-test("mapeia familias legadas para arquivos de fonte redistribuiveis", () => {
+test("preserva familias legadas e acrescenta fontes licenciadas como fallback", () => {
   const html = [
     '<p style="font-family: Calibri, \'Segoe UI\', sans-serif">Contrato</p>',
     '<span style="font-family: Consolas, monospace">Código</span>',
-    '<div style="font-family: Times New Roman, serif">Texto</div>',
+    '<div style="font-family: Times New Roman, Times, serif">Texto</div>',
     "<style>body { font-family: 'Comic Sans MS', cursive; }</style>",
   ].join("");
 
   assert.equal(
     normalizeDocumentFontFamilies(html),
     [
-      '<p style="font-family: Carlito, Inter, sans-serif">Contrato</p>',
-      '<span style="font-family: \'Roboto Mono\', monospace">Código</span>',
-      '<div style="font-family: \'EB Garamond\', serif">Texto</div>',
-      "<style>body { font-family: 'Open Sans', cursive; }</style>",
+      '<p style="font-family: Calibri, \'Segoe UI\', Carlito, Inter, sans-serif">Contrato</p>',
+      '<span style="font-family: Consolas, \'Roboto Mono\', monospace">Código</span>',
+      "<div style=\"font-family: 'Times New Roman', Times, 'EB Garamond', serif\">Texto</div>",
+      "<style>body { font-family: 'Comic Sans MS', 'Open Sans', cursive; }</style>",
     ].join("")
   );
 });
 
 test("preserva familias redistribuiveis e conteudo sem declaracao de fonte", () => {
-  const html = '<p style="font-family: Roboto, sans-serif">Olá</p><p>Sem estilo</p>';
+  const html =
+    '<p style="font-family: Roboto, sans-serif">Olá</p><p style="font-family: serif">Genérica</p><p>Sem estilo</p>';
 
   assert.equal(normalizeDocumentFontFamilies(html), html);
 });
 
-test("converte todas as familias antigas do menu sem mudar os rótulos do editor", () => {
+test("preserva todas as familias antigas do menu antes do fallback licenciado", () => {
   const substitutions = new Map([
     ["Helvetica", "Inter"],
     ["Arial", "Inter"],
@@ -57,13 +58,31 @@ test("converte todas as familias antigas do menu sem mudar os rótulos do editor
 
   for (const [legacyFamily, pdfFamily] of substitutions) {
     const html = `<p style="font-family:${legacyFamily}, sans-serif">x</p>`;
-    const normalized = normalizeDocumentFontFamilies(html);
-    const expectedFamily = /\s/.test(pdfFamily) ? `'${pdfFamily}'` : pdfFamily;
+    const normalizedLegacyFamily = /\s/.test(legacyFamily)
+      ? `'${legacyFamily}'`
+      : legacyFamily;
+    const normalizedPdfFamily = /\s/.test(pdfFamily) ? `'${pdfFamily}'` : pdfFamily;
 
     assert.equal(
-      normalized,
-      `<p style="font-family:${expectedFamily}, sans-serif">x</p>`,
+      normalizeDocumentFontFamilies(html),
+      `<p style="font-family:${normalizedLegacyFamily}, ${normalizedPdfFamily}, sans-serif">x</p>`,
       legacyFamily
     );
   }
+});
+
+test("acrescenta cada fallback uma vez antes da primeira familia generica", () => {
+  const html =
+    '<p style="font-family: Palatino Linotype, Book Antiqua, Palatino, serif">x</p>';
+
+  assert.equal(
+    normalizeDocumentFontFamilies(html),
+    '<p style="font-family: \'Palatino Linotype\', \'Book Antiqua\', Palatino, \'EB Garamond\', serif">x</p>'
+  );
+});
+
+test("nao duplica fallback que ja esteja na familia", () => {
+  const html = '<p style="font-family: Arial, Inter, sans-serif">x</p>';
+
+  assert.equal(normalizeDocumentFontFamilies(html), html);
 });

@@ -33,20 +33,48 @@ const LEGACY_FONT_FAMILIES = new Map([
   ["monaco", "Roboto Mono"],
 ]);
 
+const GENERIC_FONT_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+]);
+
 function normalizeFontFamilyName(name) {
   const trimmed = name.trim();
   const unquoted = trimmed.replace(/^(['"])(.*)\1$/, "$2").trim();
-  const normalized = LEGACY_FONT_FAMILIES.get(unquoted.toLowerCase()) || unquoted;
-  return /\s/.test(normalized) ? `'${normalized}'` : normalized;
+  return {
+    name: unquoted,
+    css: /\s/.test(unquoted) ? `'${unquoted}'` : unquoted,
+  };
 }
 
 export function normalizeDocumentFontFamilies(html) {
   return String(html || "").replace(
     /(font-family\s*:\s*)([^;}]*?)(?=;|}|["']\s*\/?>)/gi,
-    (_declaration, prefix, families) =>
-      `${prefix}${families
-        .split(",")
-        .map(normalizeFontFamilyName)
-        .join(", ")}`
+    (_declaration, prefix, families) => {
+      const fontFamilies = families.split(",").map(normalizeFontFamilyName);
+      const knownFamilies = new Set(
+        fontFamilies.map(({ name }) => name.toLowerCase())
+      );
+      const fallbackFamilies = [];
+
+      for (const { name } of fontFamilies) {
+        const fallback = LEGACY_FONT_FAMILIES.get(name.toLowerCase());
+        if (!fallback || knownFamilies.has(fallback.toLowerCase())) continue;
+
+        knownFamilies.add(fallback.toLowerCase());
+        fallbackFamilies.push(normalizeFontFamilyName(fallback));
+      }
+
+      const genericIndex = fontFamilies.findIndex(({ name }) =>
+        GENERIC_FONT_FAMILIES.has(name.toLowerCase())
+      );
+      const insertIndex = genericIndex === -1 ? fontFamilies.length : genericIndex;
+      fontFamilies.splice(insertIndex, 0, ...fallbackFamilies);
+
+      return `${prefix}${fontFamilies.map(({ css }) => css).join(", ")}`;
+    }
   );
 }

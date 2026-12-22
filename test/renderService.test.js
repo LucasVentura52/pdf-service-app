@@ -121,13 +121,19 @@ test("render normaliza as fontes antigas somente no html enviado ao chromium", a
     createBrowserService(session),
     createConfig()
   );
+  const inputHtml =
+    '<p style="font-family: Calibri, \'Segoe UI\', sans-serif">Contrato</p>';
 
-  await renderService.render(
+  await renderService.render(inputHtml);
+
+  assert.match(
+    calls.setContent[0].html,
+    /font-family: Calibri, 'Segoe UI', Carlito, Inter, sans-serif/
+  );
+  assert.equal(
+    inputHtml,
     '<p style="font-family: Calibri, \'Segoe UI\', sans-serif">Contrato</p>'
   );
-
-  assert.match(calls.setContent[0].html, /font-family: Carlito, Inter, sans-serif/);
-  assert.doesNotMatch(calls.setContent[0].html, /font-family: Calibri/);
 });
 
 test("render passa waitUntil e timeout corretos para setContent", async () => {
