@@ -115,6 +115,21 @@ test("render resolve o prefixo publico das fontes do servico", async () => {
   );
 });
 
+test("render normaliza as fontes antigas somente no html enviado ao chromium", async () => {
+  const { session, calls } = createMockSession();
+  const renderService = createRenderService(
+    createBrowserService(session),
+    createConfig()
+  );
+
+  await renderService.render(
+    '<p style="font-family: Calibri, \'Segoe UI\', sans-serif">Contrato</p>'
+  );
+
+  assert.match(calls.setContent[0].html, /font-family: Carlito, Inter, sans-serif/);
+  assert.doesNotMatch(calls.setContent[0].html, /font-family: Calibri/);
+});
+
 test("render passa waitUntil e timeout corretos para setContent", async () => {
   const { session, calls } = createMockSession();
   const renderService = createRenderService(

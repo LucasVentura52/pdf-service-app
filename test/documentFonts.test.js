@@ -26,3 +26,44 @@ test("preserva familias redistribuiveis e conteudo sem declaracao de fonte", () 
 
   assert.equal(normalizeDocumentFontFamilies(html), html);
 });
+
+test("converte todas as familias antigas do menu sem mudar os rótulos do editor", () => {
+  const substitutions = new Map([
+    ["Helvetica", "Inter"],
+    ["Arial", "Inter"],
+    ["System UI", "Inter"],
+    ["Tahoma", "Inter"],
+    ["Trebuchet MS", "Inter"],
+    ["Verdana", "Inter"],
+    ["Calibri", "Carlito"],
+    ["Candara", "Carlito"],
+    ["Georgia", "EB Garamond"],
+    ["Garamond", "EB Garamond"],
+    ["Palatino Linotype", "EB Garamond"],
+    ["Palatino", "EB Garamond"],
+    ["Times New Roman", "EB Garamond"],
+    ["Baskerville", "EB Garamond"],
+    ["Book Antiqua", "EB Garamond"],
+    ["Comic Sans MS", "Open Sans"],
+    ["Impact", "Open Sans"],
+    ["Courier New", "Roboto Mono"],
+    ["Lucida Console", "Roboto Mono"],
+    ["Lucida Sans Unicode", "Open Sans"],
+    ["Lucida Grande", "Open Sans"],
+    ["Consolas", "Roboto Mono"],
+    ["Monaco", "Roboto Mono"],
+    ["Segoe UI", "Inter"],
+  ]);
+
+  for (const [legacyFamily, pdfFamily] of substitutions) {
+    const html = `<p style="font-family:${legacyFamily}, sans-serif">x</p>`;
+    const normalized = normalizeDocumentFontFamilies(html);
+    const expectedFamily = /\s/.test(pdfFamily) ? `'${pdfFamily}'` : pdfFamily;
+
+    assert.equal(
+      normalized,
+      `<p style="font-family:${expectedFamily}, sans-serif">x</p>`,
+      legacyFamily
+    );
+  }
+});
