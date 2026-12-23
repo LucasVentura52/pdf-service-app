@@ -53,8 +53,7 @@ export function normalizeWaitUntil(value, fallback = "domcontentloaded") {
 
 export function buildNormalizedAllowedAssetOrigins(
   allowedOrigins = [],
-  publicBaseUrl = "",
-  fontAssetBaseUrl = ""
+  publicBaseUrl = ""
 ) {
   const normalizedOrigins = new Set(
     allowedOrigins
@@ -62,11 +61,9 @@ export function buildNormalizedAllowedAssetOrigins(
       .filter((origin) => Boolean(origin) && origin !== "*")
   );
 
-  for (const baseUrl of [publicBaseUrl, fontAssetBaseUrl]) {
-    const baseOrigin = normalizeOrigin(baseUrl);
-    if (baseOrigin && baseOrigin !== "*") {
-      normalizedOrigins.add(baseOrigin);
-    }
+  const baseOrigin = normalizeOrigin(publicBaseUrl);
+  if (baseOrigin && baseOrigin !== "*") {
+    normalizedOrigins.add(baseOrigin);
   }
 
   return normalizedOrigins;
@@ -91,7 +88,6 @@ function parseTrustProxy(value) {
 const pdfServiceTokens = splitCsv(process.env.PDF_SERVICE_TOKEN);
 const pdfAllowedOrigins = splitCsv(process.env.PDF_ALLOWED_ORIGINS);
 const pdfPublicBaseUrl = String(process.env.PDF_PUBLIC_BASE_URL || "").trim();
-const pdfFontAssetBaseUrl = String(process.env.PDF_FONT_ASSET_BASE_URL || "").trim();
 const pdfAllowLocalDevOrigins = String(process.env.PDF_ALLOW_LOCALHOST_ORIGINS || "1").trim() !== "0";
 const configuredCorsOrigins = pdfAllowedOrigins.length ? pdfAllowedOrigins : [pdfPublicBaseUrl].filter(Boolean);
 const corsOriginSeeds = pdfAllowLocalDevOrigins
@@ -104,7 +100,6 @@ export const config = {
   port: Number(process.env.PORT || 3100),
   pdfServiceTokens,
   pdfPublicBaseUrl,
-  pdfFontAssetBaseUrl,
   pdfRateLimitMax: Number(process.env.PDF_RATE_LIMIT_MAX || 40),
   pdfBodyLimit: process.env.PDF_BODY_LIMIT || "8mb",
   pdfAllowLocalDevOrigins,
@@ -137,8 +132,7 @@ export const config = {
   ),
   normalizedAllowedAssetOrigins: buildNormalizedAllowedAssetOrigins(
     pdfAllowedAssetOrigins,
-    pdfPublicBaseUrl,
-    pdfFontAssetBaseUrl
+    pdfPublicBaseUrl
   ),
   pdfBlockPrivateNetwork,
   sharedCss,

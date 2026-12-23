@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
 import { buildApp } from "../src/app.js";
+import { config } from "../src/config.js";
+import { createBrowserService } from "../src/services/browserService.js";
 import { PDF_FONT_URL_PREFIX, resolveLocalFontPath } from "../src/utils/localFontAssets.js";
 
 test("resolve arquivos locais de fonte apenas para o prefixo privado", () => {
@@ -44,4 +48,30 @@ test("fontes publicas sao servidas com CORS para o frontend", async (context) =>
   );
   assert.equal(opaqueOriginResponse.status, 200);
   assert.equal(opaqueOriginResponse.headers.get("access-control-allow-origin"), "*");
+});
+
+test("chromium carrega fontes locais sem requisicao de rede", { skip: !existsSync(chromium.executablePath()) }, async (context) => {
+  const browserService = createBrowserService({
+    ...config,
+    pdfBlockPrivateNetwork: true,
+    normalizedAllowedAssetOrigins: new Set(),
+  });
+  const session = await browserService.createPageWithRecovery();
+  context.after(() => browserService.closeBrowser());
+
+  const css = config.sharedCss.replaceAll(
+    "__PDF_FONT_ASSET_BASE_URL__/fonts/documentos",
+    PDF_FONT_URL_PREFIX
+  );
+  await session.page.setContent(
+    `<style>${css}</style><p style="font-family:Roboto">áção</p>`
+  );
+
+  const loaded = await session.page.evaluate(async () => {
+    await document.fonts.load('16px "Roboto"');
+    return document.fonts.check('16px "Roboto"');
+  });
+
+  assert.equal(loaded, true);
+  assert.equal(session.assetRequests.size, 0);
 });
