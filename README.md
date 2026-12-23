@@ -8,10 +8,11 @@ O servico recebe `html` completo, renderiza o documento em Chromium headless via
 
 O microservico nao monta documentos. Ele nao usa `templateId`, `data`, templates internos ou Mustache.
 
-As fontes WOFF2 para contratos ficam em `public/fonts/documentos/` e sao
-servidas publicamente em `/fonts/documentos/`. A resposta usa a politica CORS
-geral do servico para permitir o carregamento pelo frontend; os arquivos e seus
-avisos OFL sao mantidos juntos em `public/fonts/documentos/`.
+As fontes WOFF2 para contratos ficam em `public/fonts/documentos/`, junto com
+os avisos OFL. Durante a geracao do PDF, o Chromium intercepta as URLs privadas
+`http://pdf-fonts.invalid/documentos/...` e responde diretamente com esses
+arquivos locais, sem depender de rota publica ou de alteracao no gateway. A rota
+`/fonts/documentos/` continua disponivel com CORS para uso local pelo frontend.
 
 ## Tecnologias
 
@@ -65,7 +66,6 @@ Mantenha apenas `.env.example` no projeto. Use esse arquivo como referencia para
 | `PDF_ALLOWED_ORIGINS` | recomendada | Lista de origens CORS separadas por virgula | usa `PDF_PUBLIC_BASE_URL` quando vazio |
 | `PDF_ALLOW_LOCALHOST_ORIGINS` | nao | Libera origens locais comuns para desenvolvimento | `1` |
 | `PDF_PUBLIC_BASE_URL` | recomendada | Base publica usada para resolver assets relativos do HTML | vazio |
-| `PDF_FONT_ASSET_BASE_URL` | sim para fontes de contrato | Prefixo publico do PDF service usado para carregar as fontes empacotadas | vazio |
 | `PDF_ALLOWED_ASSET_ORIGINS` | nao | Lista de origens HTTP/HTTPS permitidas para assets externos durante a renderizacao | vazio |
 | `PDF_BLOCK_PRIVATE_NETWORK` | nao | Bloqueia acesso a `localhost` e redes privadas durante a renderizacao | `1` |
 | `PDF_TRUST_PROXY` | recomendada em producao | Configuracao de `trust proxy` do Express | `false` |

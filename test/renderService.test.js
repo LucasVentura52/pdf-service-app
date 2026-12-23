@@ -96,12 +96,12 @@ test("render usa css padrao quando mode=pdf", async () => {
   assert.match(html, /body \{ margin: 0; \}/);
 });
 
-test("render resolve o prefixo publico das fontes do servico", async () => {
+test("render resolve o prefixo privado das fontes locais sem depender de URL publica", async () => {
   const { session, calls } = createMockSession();
   const renderService = createRenderService(
     createBrowserService(session),
     createConfig({
-      pdfFontAssetBaseUrl: "https://api.example.test/api/service/pdf",
+      pdfFontAssetBaseUrl: "https://api.maisgerencia.com.br/api/service/pdf",
       sharedCss:
         "@font-face{font-family:Inter;src:url('__PDF_FONT_ASSET_BASE_URL__/fonts/documentos/inter/inter-regular.woff2')}",
     })
@@ -111,8 +111,9 @@ test("render resolve o prefixo publico das fontes do servico", async () => {
 
   assert.match(
     calls.setContent[0].html,
-    /https:\/\/api\.example\.test\/api\/service\/pdf\/fonts\/documentos\/inter\/inter-regular\.woff2/
+    /http:\/\/pdf-fonts\.invalid\/documentos\/inter\/inter-regular\.woff2/
   );
+  assert.doesNotMatch(calls.setContent[0].html, /api\.maisgerencia\.com\.br/);
 });
 
 test("render normaliza as fontes antigas somente no html enviado ao chromium", async () => {

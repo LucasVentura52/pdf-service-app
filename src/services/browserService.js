@@ -11,6 +11,7 @@ import {
 } from "./browserSessionPool.js";
 import { normalizeBrowserError } from "./pdfServiceErrors.js";
 import { ImageCache } from "./imageCache.js";
+import { resolveLocalFontPath } from "../utils/localFontAssets.js";
 
 export function buildChromiumLaunchOptions(config) {
   const launchOptions = {
@@ -63,6 +64,12 @@ export function createBrowserService(config) {
     await context.route("**/*", async (route) => {
       const request = route.request();
       const requestUrl = request.url();
+      const localFontPath = resolveLocalFontPath(requestUrl);
+      if (localFontPath) {
+        await route.fulfill({ path: localFontPath, contentType: "font/woff2" });
+        return;
+      }
+
       const allowed = isRequestUrlAllowed(
         requestUrl,
         resolvedAllowedAssetOrigins,

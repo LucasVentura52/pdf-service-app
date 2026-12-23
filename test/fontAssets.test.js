@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildApp } from "../src/app.js";
+import { PDF_FONT_URL_PREFIX, resolveLocalFontPath } from "../src/utils/localFontAssets.js";
+
+test("resolve arquivos locais de fonte apenas para o prefixo privado", () => {
+  const resolved = resolveLocalFontPath(
+    `${PDF_FONT_URL_PREFIX}/roboto/roboto-regular.woff2`
+  );
+
+  assert.ok(resolved);
+  assert.ok(resolved.endsWith("public/fonts/documentos/roboto/roboto-regular.woff2"));
+  assert.equal(resolveLocalFontPath(`${PDF_FONT_URL_PREFIX}/../secrets.txt`), null);
+  assert.equal(
+    resolveLocalFontPath(
+      "https://api.example.test/fonts/documentos/roboto/roboto-regular.woff2"
+    ),
+    null
+  );
+});
 
 test("fontes publicas sao servidas com CORS para o frontend", async (context) => {
   const { app } = buildApp();
