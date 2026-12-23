@@ -14,11 +14,10 @@ test("inclui a origem de PDF_PUBLIC_BASE_URL na allowlist de assets", () => {
   ]);
 });
 
-test("inclui as 24 faces e fornece as fontes no css de preview", () => {
+test("inclui as 24 faces no css de pdf sem incluir fontes no css de preview", () => {
   const fontFaceCount = (config.sharedCss.match(/@font-face\s*\{/g) || []).length;
 
   assert.equal(fontFaceCount, 24);
   assert.match(config.sharedCss, /__PDF_FONT_ASSET_BASE_URL__\/fonts\/documentos/);
-  assert.match(config.sharedPreviewCss, /font-family: "Inter"/);
-  assert.match(config.sharedPreviewCss, /__PDF_FONT_ASSET_BASE_URL__\/fonts\/documentos/);
+  assert.doesNotMatch(config.sharedPreviewCss, /@font-face/);
 });

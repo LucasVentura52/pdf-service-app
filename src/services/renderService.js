@@ -38,9 +38,12 @@ export function createRenderService(browserService, config) {
       waitUntil === "networkidle" ? Math.min(timeout, config.pdfNetworkidleBudgetMs) : timeout;
 
     const mode = options?.mode || "pdf";
-    const sharedCss = (mode === "preview" ? config.sharedPreviewCss : config.sharedCss)
-      .replaceAll("__PDF_FONT_ASSET_BASE_URL__/fonts/documentos", PDF_FONT_URL_PREFIX)
-      .replaceAll("__PDF_FONT_ASSET_BASE_URL__", PDF_FONT_URL_PREFIX);
+    const sharedCss =
+      mode === "preview"
+        ? config.sharedPreviewCss.replace(/@font-face\s*\{[^}]*\}/g, "")
+        : config.sharedCss
+            .replaceAll("__PDF_FONT_ASSET_BASE_URL__/fonts/documentos", PDF_FONT_URL_PREFIX)
+            .replaceAll("__PDF_FONT_ASSET_BASE_URL__", PDF_FONT_URL_PREFIX);
     let processedHtml = ensureFullHtmlDocument(normalizeDocumentFontFamilies(html));
     processedHtml = injectSharedCss(processedHtml, sharedCss);
     processedHtml = injectBaseHref(processedHtml, config.pdfPublicBaseUrl);

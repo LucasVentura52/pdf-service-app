@@ -82,6 +82,23 @@ test("render usa css de preview quando mode=preview", async () => {
   assert.match(html, /body \{ background: #e5e7eb; \}/);
 });
 
+test("render de preview nao expoe urls privadas de fonte ao navegador", async () => {
+  const { session, calls } = createMockSession();
+  const renderService = createRenderService(
+    createBrowserService(session),
+    createConfig({
+      sharedPreviewCss:
+        '@font-face{font-family:Inter;src:url("__PDF_FONT_ASSET_BASE_URL__/fonts/documentos/inter/inter-regular.woff2")}\nbody { background: #e5e7eb; }',
+    })
+  );
+
+  await renderService.render("<div>Preview</div>", { mode: "preview" });
+
+  assert.doesNotMatch(calls.setContent[0].html, /pdf-fonts\.invalid/);
+  assert.doesNotMatch(calls.setContent[0].html, /@font-face/);
+  assert.match(calls.setContent[0].html, /body \{ background: #e5e7eb; \}/);
+});
+
 test("render usa css padrao quando mode=pdf", async () => {
   const { session, calls } = createMockSession();
   const renderService = createRenderService(

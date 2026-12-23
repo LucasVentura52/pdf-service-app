@@ -15,11 +15,7 @@ function loadCss(filename) {
 }
 
 const sharedCss = loadCss("render.css");
-const sharedPreviewCssSource = loadCss("render-preview.css") || sharedCss;
-const sharedPreviewCss = [
-  sharedCss.match(/@font-face\s*\{[^}]*\}/g)?.join("\n") || "",
-  sharedPreviewCssSource,
-].join("\n");
+const sharedPreviewCss = loadCss("render-preview.css") || sharedCss;
 
 const WAIT_UNTIL_OPTIONS = new Set(["load", "domcontentloaded", "networkidle"]);
 const DEFAULT_LOCAL_DEV_ORIGINS = [
